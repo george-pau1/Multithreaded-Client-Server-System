@@ -1,0 +1,13 @@
+[
+  {
+    "type": "Book",
+    "title": "The Hobbit",
+    "author": "J.R.R. Tolkien",
+    "pages": 310,
+    "summary": "Fantasy novel",
+    "checkedOutBy": "George"
+  },
+  {
+    "type": "Item"
+  }
+]

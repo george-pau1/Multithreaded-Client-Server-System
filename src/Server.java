@@ -1,10 +1,27 @@
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.FileReader;
+import java.io.FileWriter;
+import java.io.Reader;
+import java.io.Writer;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+
+import library.*;
+
 import com.google.gson.Gson;
+import com.google.gson.reflect.TypeToken;
+
+import library.Item;
+
 
 class Server {
+
+    protected Map<String, ArrayList<Item>> catalog;
 
     public static void main(String[] args) {
         new Server().runServer();
@@ -23,6 +40,19 @@ class Server {
     private void setUpNetworking() throws Exception {
         @SuppressWarnings("resource")
         ServerSocket serverSock = new ServerSocket(4242);
+
+        catalog = readFile();
+        for (String key : catalog.keySet()) 
+        {
+            for(int i = 0; i<catalog.get(key).size(); i++)
+            {
+                System.out.println("Bro");
+                System.out.println(catalog.get(key).get(i).toString());
+            }
+        }
+
+        saveToFile(catalog);
+        
 
         while (true) {
             Socket clientSocket = serverSock.accept();
@@ -44,26 +74,98 @@ class Server {
         try {
             String temp = "";
 
-            switch (message.type) {
-                case "upper":
-                    temp = message.input.toUpperCase();
-                    break;
-                case "lower":
-                    temp = message.input.toLowerCase();
-                    break;
-                case "strip":
-                    temp = message.input.replace(" ", "");
-                    break;
+            if (!catalog.containsKey(message.type)) {
+                catalog.put(message.type, new ArrayList<>()); //Create new list
             }
 
-            output = "";
-            for (int i = 0; i < message.number; i++) {
-                output += temp + " ";
+            switch (message.type) {
+                case "Book":
+                    catalog.get(message.type).add(new Book());
+                    output = "New Book";
+                    break;
+                case "Item":
+                    catalog.get(message.type).add(new Item());
+                    output = "New Item";
+                    break;
+                // case "strip":
+                //     temp = message.input.replace(" ", "");
+                //     break;
             }
+
+            // output = "";
+            // for (int i = 0; i < message.number; i++) {
+            //     output += temp + " ";
+            // }
         } catch (Exception e) {
             e.printStackTrace();
         }
+    }
 
-       
+    protected Map<String, ArrayList<Item>> readFile()
+    {
+        //Map of type to list of items
+        Map<String, ArrayList<Item>> catalog = new HashMap<>();
+        Gson gson = new Gson(); 
+        try{
+            Reader reader = new FileReader("catalog.json");
+     //       catalog = gson.fromJson(reader, new TypeToken<List<Item>>(){}.getType());
+
+            
+            //Create map of all the items in json
+            //This creates list of maps with json keys as keys and values of the variables as the values
+            List<Map<String, Object>> rawItems = gson.fromJson(reader, new TypeToken<List<Map<String, Object>>>(){}.getType());
+
+            // Map<Item, Integer> catalog = new HashMap();
+
+            for (Map<String, Object> map : rawItems) {
+                
+                //Get the type of the object:
+                String type = (String) map.get("type"); // Have to cast since it's an object returned
+
+                String typeClass = "library."+type;
+
+                Class<?> c = Class.forName(typeClass);
+                
+
+                //NOW NEED TO DO THIS to ENSURE compiler knows all the potential classes are subclass of Item:
+                Class<? extends Item> itemClass = c.asSubclass(Item.class);
+
+                //Need to convert it back to json to get the actual object as a whole
+                String json = gson.toJson(map);
+
+                //Now add the entire object to the map
+                if (!catalog.containsKey(type)) {
+                    catalog.put(type, new ArrayList<>()); //Create new list
+                }
+                
+                //Get the entire object from orignal json
+                
+
+                // Add to the list for key
+                catalog.get(type).add(gson.fromJson(json, itemClass));
+            }
+            reader.close();
+        }
+        catch(Exception ex)
+        {
+            System.out.println("Exception 1 "+ex.getMessage());
+            System.out.println("Exception 1 "+ex.getCause());
+        }
+        return catalog;
+    }
+
+    protected void saveToFile(Map<String, ArrayList<Item>> items)
+    {
+        try{
+            Gson gson = new Gson();
+
+            Writer writer = new FileWriter("savedcatalog.json");
+            gson.toJson(items, writer);
+            writer.close();
+        }
+        catch(Exception ex)
+        {
+            System.out.println("Exception: 2 "+ex.getMessage());
+        }
     }
 }

@@ -5,7 +5,7 @@ import java.io.IOException;
 import java.net.Socket;
 import com.google.gson.Gson;
 
-class ClientHandler implements Runnable {
+class ClientHandler extends Server implements Runnable{
     private Server server;
     private Socket clientSocket;
     private BufferedReader fromClient;
@@ -40,42 +40,43 @@ class ClientHandler implements Runnable {
             while ((input = fromClient.readLine()) != null) {
                 System.out.println("From client: " + input);
                 server.processRequest(input);
+                System.out.println("Done processing request");
             }
         } catch (IOException e) {
             e.printStackTrace();
         }
     }
 
-    private void processRequest(String input) {
-        Gson gson = new Gson();
-        Message message = gson.fromJson(input, Message.class);
+    // private void processRequest(String input) {
+    //     Gson gson = new Gson();
+    //     Message message = gson.fromJson(input, Message.class);
     
-        String output = "Error";
+    //     String output = "Error";
     
-        try {
-            String temp = "";
+    //     try {
+    //         String temp = "";
     
-            switch (message.type) {
-                case "upper":
-                    temp = message.input.toUpperCase();
-                    break;
-                case "lower":
-                    temp = message.input.toLowerCase();
-                    break;
-                case "strip":
-                    temp = message.input.replace(" ", "");
-                    break;
-            }
+    //         switch (message.type) {
+    //             case "upper":
+    //                 temp = message.input.toUpperCase();
+    //                 break;
+    //             case "lower":
+    //                 temp = message.input.toLowerCase();
+    //                 break;
+    //             case "strip":
+    //                 temp = message.input.replace(" ", "");
+    //                 break;
+    //         }
     
-            output = "";
-            for (int i = 0; i < message.number; i++) {
-                output += temp + " ";
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+    //         output = "";
+    //         for (int i = 0; i < message.number; i++) {
+    //             output += temp + " ";
+    //         }
+    //     } catch (Exception e) {
+    //         e.printStackTrace();
+    //     }
     
-        sendToClient(output); // Send response back to client
-    }
+    //     sendToClient(output); // Send response back to client
+    // }
     
 }
