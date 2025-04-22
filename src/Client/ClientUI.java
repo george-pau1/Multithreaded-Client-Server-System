@@ -1,3 +1,7 @@
+package Client;
+import java.util.ArrayList;
+import java.util.Map;
+
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
@@ -13,6 +17,10 @@ import library.Item;
 public class ClientUI extends Application {
 
     private static Client clientInstance;
+
+    private static ObservableList<Item> itemData = FXCollections.observableArrayList();
+    private static TableView<Item> itemTable = new TableView<>();
+
 
     public static void launchUI(Client client) {
         clientInstance = client;
@@ -55,6 +63,9 @@ public class ClientUI extends Application {
     }
 
     private void showLibraryWindow(Stage primaryStage) {
+
+        itemTable.setItems(itemData);
+
         TextField searchField = new TextField();
         searchField.setPromptText("Search items...");
         Button searchButton = new Button("Search");
@@ -62,10 +73,14 @@ public class ClientUI extends Application {
         HBox searchBar = new HBox(searchField, searchButton);
         searchBar.setSpacing(10);
 
-        TableView<Item> itemTable = new TableView<>();
         TableColumn<Item, String> typeColumn = new TableColumn<>("Type");
         typeColumn.setCellValueFactory(new PropertyValueFactory<>("type"));
-        itemTable.getColumns().add(typeColumn);
+
+        TableColumn<Item, String> nameColumn = new TableColumn<>("Name");
+        nameColumn.setCellValueFactory(new PropertyValueFactory<>("name"));
+
+        itemTable.getColumns().addAll(typeColumn, nameColumn);
+
 
         // Sample data
         ObservableList<Item> sampleItems = FXCollections.observableArrayList(
@@ -123,4 +138,14 @@ public class ClientUI extends Application {
         alert.setContentText(message);
         alert.showAndWait();
     }
+
+    public static void receiveCatalog(Map<String, ArrayList<Item>> catalog) {
+    Platform.runLater(() -> {
+        itemData.clear(); // clear old data
+        for (ArrayList<Item> itemList : catalog.values()) {
+            itemData.addAll(itemList); // add each item to the table
+        }
+    });
+}
+
 }

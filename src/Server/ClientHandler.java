@@ -1,3 +1,4 @@
+package Server;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
@@ -39,7 +40,8 @@ class ClientHandler extends Server implements Runnable{
         try {
             while ((input = fromClient.readLine()) != null) {
                 System.out.println("From client: " + input);
-                server.processRequest(input);
+                server.processRequest(input, this);  // pass the handler itself
+
                 System.out.println("Done processing request");
             }
         } catch (IOException e) {

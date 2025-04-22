@@ -1,10 +1,18 @@
+package Client;
+import java.util.ArrayList;
+import java.util.Map;
 import java.util.Scanner;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
+import java.lang.reflect.Type;
 import java.net.Socket;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.reflect.TypeToken;
+
+import Message.Message;
+import library.Item;
 
 class Client {
 
@@ -31,11 +39,12 @@ class Client {
         this.messageCallback = callback;
     }
 
+
     public void sendParsedMessage(String input) {
         String[] variables = input.split(",");
         if (variables.length < 3) return;
     
-        Message request = new Message(variables[0], variables[1], Integer.parseInt(variables[2]));
+        Message request = new Message(variables[0], variables[1]);
         Gson gson = new GsonBuilder().create();
         sendToServer(gson.toJson(request));
     }
@@ -46,6 +55,8 @@ class Client {
         @SuppressWarnings("resource")
         Socket socket = new Socket(host, 4242);
         System.out.println("Connecting to... " + socket);
+        
+        
 
         fromServer = new BufferedReader(new InputStreamReader(socket.getInputStream()));
         toServer = new PrintWriter(socket.getOutputStream());
@@ -68,13 +79,13 @@ class Client {
         Thread writerThread = new Thread(new Runnable() {
             @Override
             public void run() {
+                requestCatalog();
                 while (true) {
                     String input = consoleInput.nextLine();
                     String[] variables = input.split(",");
                     Message request = new Message(
                         variables[0],
-                        variables[1],
-                        Integer.valueOf(variables[2])
+                        variables[1]
                     );
 
                     GsonBuilder builder = new GsonBuilder();
@@ -90,8 +101,33 @@ class Client {
     }
 
     protected void processRequest(String input) {
-        return;
+        // if (messageCallback != null) {
+        //     messageCallback.accept(input);  // forward raw string to UI
+        // }
+        System.out.println("Raw input from server:\n" + input);
+        Gson gson = new Gson();
+        Message msg = gson.fromJson(input, Message.class);
+        if(msg.type.equals("CATALOG"))
+        {
+            //Comes here if reqeusting a Catalog
+            Type type = new TypeToken<Map<String, ArrayList<Item>>>(){}.getType();
+            Map<String, ArrayList<Item>> catalog = gson.fromJson(msg.input, type);
+
+            // for (Map.Entry<String, ArrayList<Item>> entry : catalog.entrySet()) {
+            //     System.out.println(entry.getKey() + "/" + entry.getValue());
+            // }
+            ClientUI.receiveCatalog(catalog);  // Send to UI
+            System.out.println("Received Catalog and sent to UI");
+        }
+
     }
+
+    public void requestCatalog() {
+        Gson gson = new Gson();
+        Message request = new Message("GET", "");  // Only type is needed for GET
+        sendToServer(gson.toJson(request));
+    }
+    
 
     protected void sendToServer(String string) {
         System.out.println("Sending to server: " + string);

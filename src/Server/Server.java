@@ -1,3 +1,4 @@
+package Server;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.FileReader;
@@ -16,7 +17,7 @@ import library.*;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 
-import library.Item;
+import Message.Message;
 
 
 class Server {
@@ -46,7 +47,6 @@ class Server {
         {
             for(int i = 0; i<catalog.get(key).size(); i++)
             {
-                System.out.println("Bro");
                 System.out.println(catalog.get(key).get(i).toString());
             }
         }
@@ -66,13 +66,29 @@ class Server {
         }
     }
 
-    protected void processRequest(String input) {
+    protected void processRequest(String input, ClientHandler handler) {
         String output = "Error";
         Gson gson = new Gson();
+        System.out.println("input");
         Message message = gson.fromJson(input, Message.class);
 
+        System.out.println("input");
+
         try {
-            String temp = "";
+            
+            
+            //Comes here if Get Request
+            if(message.type.equals("GET"))
+            {
+                Map<String, ArrayList<Item>> catalog = this.catalog;
+                String catalogJson = gson.toJson(catalog);
+                
+                Message response = new Message("CATALOG", catalogJson); 
+                String responseJson = gson.toJson(response); 
+                System.out.println("Received Get Request");
+                handler.sendToClient(responseJson);
+                return;
+            }
 
             if (!catalog.containsKey(message.type)) {
                 catalog.put(message.type, new ArrayList<>()); //Create new list
@@ -91,11 +107,6 @@ class Server {
                 //     temp = message.input.replace(" ", "");
                 //     break;
             }
-
-            // output = "";
-            // for (int i = 0; i < message.number; i++) {
-            //     output += temp + " ";
-            // }
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -107,7 +118,12 @@ class Server {
         Map<String, ArrayList<Item>> catalog = new HashMap<>();
         Gson gson = new Gson(); 
         try{
-            Reader reader = new FileReader("catalog.json");
+          //  Reader reader = new FileReader("../catalog.json");
+
+
+           Reader reader = new FileReader("catalog.json");
+
+
      //       catalog = gson.fromJson(reader, new TypeToken<List<Item>>(){}.getType());
 
             
