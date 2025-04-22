@@ -13,13 +13,34 @@ class Client {
     private PrintWriter toServer;
     private Scanner consoleInput = new Scanner(System.in);
 
+    private java.util.function.Consumer<String> messageCallback; // MAKE SURE TO DELETE THIS LATER
+
     public static void main(String[] args) {
+        Client client = new Client();
         try {
-            new Client().setUpNetworking();
+            client.setUpNetworking();
+            ClientUI.launchUI(client);
         } catch (Exception e) {
             e.printStackTrace();
         }
     }
+    
+
+     //////////
+    public void setOnMessageReceived(java.util.function.Consumer<String> callback) {
+        this.messageCallback = callback;
+    }
+
+    public void sendParsedMessage(String input) {
+        String[] variables = input.split(",");
+        if (variables.length < 3) return;
+    
+        Message request = new Message(variables[0], variables[1], Integer.parseInt(variables[2]));
+        Gson gson = new GsonBuilder().create();
+        sendToServer(gson.toJson(request));
+    }
+    /////////
+    
 
     private void setUpNetworking() throws Exception {
         @SuppressWarnings("resource")

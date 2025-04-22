@@ -5,16 +5,14 @@ public class Book extends Item{
     private String author;
     private int pages;
     private String summary;
-    private String checkoutBy;
 
     public Book(String typeStr, String titleStr, String authorStr, int pageAmt, String sum, String checkedString)
     {
-        super(typeStr);
+        super(typeStr, checkedString);
         title = titleStr;
         author = authorStr;
         pages = pageAmt; 
-        summary = sum; 
-        checkoutBy = checkedString; 
+        summary = sum;
     }
 
     public Book() {
@@ -37,10 +35,6 @@ public class Book extends Item{
         return summary;
     }
     
-    public String getCheckoutBy() {
-        return checkoutBy;
-    }
-    
 
     @Override
     public String toString() {
@@ -50,7 +44,7 @@ public class Book extends Item{
             ", author='" + author + '\'' +
             ", pages=" + pages +
             ", summary='" + summary + '\'' +
-            ", checkoutBy='" + checkoutBy + '\'' +
+            ", checkoutBy='" + super.getCheckedOutBy() + '\'' +
             '}';
     }
 
