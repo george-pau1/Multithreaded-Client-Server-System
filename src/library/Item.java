@@ -28,6 +28,10 @@ public class Item {
     {
         return checkedOutBy;
     }
+    public void setCheckedOutBy(String sender) {
+        // TODO Auto-generated method stub
+        this.checkedOutBy = sender;
+    }
 
     @Override
     public String toString()

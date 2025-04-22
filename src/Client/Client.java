@@ -44,7 +44,7 @@ class Client {
         String[] variables = input.split(",");
         if (variables.length < 3) return;
     
-        Message request = new Message(variables[0], variables[1]);
+        Message request = new Message(variables[0], variables[1], variables[2]);
         Gson gson = new GsonBuilder().create();
         sendToServer(gson.toJson(request));
     }
@@ -85,7 +85,8 @@ class Client {
                     String[] variables = input.split(",");
                     Message request = new Message(
                         variables[0],
-                        variables[1]
+                        variables[1],
+                        variables[2]
                     );
 
                     GsonBuilder builder = new GsonBuilder();
@@ -124,7 +125,7 @@ class Client {
 
     public void requestCatalog() {
         Gson gson = new Gson();
-        Message request = new Message("GET", "");  // Only type is needed for GET
+        Message request = new Message("GET", "", "");  // Only type is needed for GET
         sendToServer(gson.toJson(request));
     }
     

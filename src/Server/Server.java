@@ -83,7 +83,7 @@ class Server {
                 Map<String, ArrayList<Item>> catalog = this.catalog;
                 String catalogJson = gson.toJson(catalog);
                 
-                Message response = new Message("CATALOG", catalogJson); 
+                Message response = new Message("CATALOG", catalogJson, ""); 
                 String responseJson = gson.toJson(response); 
                 System.out.println("Received Get Request");
                 handler.sendToClient(responseJson);
@@ -91,26 +91,40 @@ class Server {
             }
 
             if (message.type.equals("BORROW")) {
-                Gson gson = new Gson();
             
-                // 1. Deserialize input to Item
+                // 1. Deserialize the incoming item request
                 Item requestedItem = gson.fromJson(message.input, Item.class);
             
-                // 2. Check if type (e.g., "Book") exists as key in the catalog
+                // 2. Check if the catalog has this type (e.g., "Book")
                 if (catalog.containsKey(requestedItem.getType())) {
                     ArrayList<Item> items = catalog.get(requestedItem.getType());
             
-                    // 3. Check if item exists in the list
-                    if (items.contains(requestedItem)) {
-                        // Item exists – proceed with borrowing logic
-                        handler.sendToClient("BORROWED");
-                    } else {
+                    // 3. Loop through items to find a match
+                    boolean found = false;
+                    for (Item item : items) {
+                        if (item.equals(requestedItem)) {
+                            // 4. Check if it's already checked out
+                            if (item.getCheckedOutBy() == null || item.getCheckedOutBy().isEmpty()) {
+                                // 5. Set borrower
+                                item.setCheckedOutBy(message.sender); // <-- update the value
+                                handler.sendToClient("BORROWED");
+                            } else {
+                                handler.sendToClient("ALREADY BORROWED");
+                            }
+                            found = true;
+                            break;
+                        }
+                    }
+            
+                    if (!found) {
                         handler.sendToClient("NOT EXISTS");
                     }
+            
                 } else {
                     handler.sendToClient("NOT EXISTS");
                 }
             }
+            
             
 
             if (!catalog.containsKey(message.type)) {
