@@ -17,9 +17,14 @@ import library.Item;
 public class ClientUI extends Application {
 
     private static Client clientInstance;
+    private static ClientUI instance;
 
-    private static ObservableList<Item> itemData = FXCollections.observableArrayList();
-    private static TableView<Item> itemTable = new TableView<>();
+    private ObservableList<Item> itemData = FXCollections.observableArrayList();
+    private TableView<Item> itemTable = new TableView<>();
+
+    public ClientUI() {
+        instance = this;
+    }
 
 
     public static void launchUI(Client client) {
@@ -30,6 +35,7 @@ public class ClientUI extends Application {
     @Override
     public void start(Stage primaryStage) {
         showLoginWindow(primaryStage);
+        clientInstance.requestCatalog(); 
     }
 
     private void showLoginWindow(Stage primaryStage) {
@@ -64,7 +70,7 @@ public class ClientUI extends Application {
 
     private void showLibraryWindow(Stage primaryStage) {
 
-        itemTable.setItems(itemData);
+        itemTable.setItems(itemData); // Gets the key value pairs from the catalog
 
         TextField searchField = new TextField();
         searchField.setPromptText("Search items...");
@@ -76,19 +82,21 @@ public class ClientUI extends Application {
         TableColumn<Item, String> typeColumn = new TableColumn<>("Type");
         typeColumn.setCellValueFactory(new PropertyValueFactory<>("type"));
 
-        TableColumn<Item, String> nameColumn = new TableColumn<>("Name");
-        nameColumn.setCellValueFactory(new PropertyValueFactory<>("name"));
+        TableColumn<Item, String> nameColumn = new TableColumn<>("Title");
+        nameColumn.setCellValueFactory(new PropertyValueFactory<>("title"));
 
-        itemTable.getColumns().addAll(typeColumn, nameColumn);
+        itemTable.getColumns().add(typeColumn);
+        itemTable.getColumns().add(nameColumn);
 
 
-        // Sample data
-        ObservableList<Item> sampleItems = FXCollections.observableArrayList(
-            new Item("Book", null),
-            new Item("DVD", null),
-            new Item("Magazine", null)
-        );
-        itemTable.setItems(sampleItems);
+
+        // Sample 
+        // ObservableList<Item> sampleItems = FXCollections.observableArrayList(
+        //     new Item("Book", null),
+        //     new Item("DVD", null),
+        //     new Item("Magazine", null)
+        // );
+        // itemTable.setItems(sampleItems);
 
         Button borrowButton = new Button("Borrow Selected");
         Button returnButton = new Button("Return Selected");
@@ -140,12 +148,19 @@ public class ClientUI extends Application {
     }
 
     public static void receiveCatalog(Map<String, ArrayList<Item>> catalog) {
-    Platform.runLater(() -> {
-        itemData.clear(); // clear old data
-        for (ArrayList<Item> itemList : catalog.values()) {
-            itemData.addAll(itemList); // add each item to the table
+        if (instance != null) {
+            instance.updateCatalog(catalog);
         }
-    });
+    }
+    
+    private void updateCatalog(Map<String, ArrayList<Item>> catalog) {
+        Platform.runLater(() -> {
+            itemData.clear();
+            for (ArrayList<Item> itemList : catalog.values()) {
+                itemData.addAll(itemList);
+            }
+        });
+    }
+    
 }
 
-}

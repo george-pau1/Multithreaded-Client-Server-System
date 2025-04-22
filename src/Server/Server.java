@@ -90,6 +90,29 @@ class Server {
                 return;
             }
 
+            if (message.type.equals("BORROW")) {
+                Gson gson = new Gson();
+            
+                // 1. Deserialize input to Item
+                Item requestedItem = gson.fromJson(message.input, Item.class);
+            
+                // 2. Check if type (e.g., "Book") exists as key in the catalog
+                if (catalog.containsKey(requestedItem.getType())) {
+                    ArrayList<Item> items = catalog.get(requestedItem.getType());
+            
+                    // 3. Check if item exists in the list
+                    if (items.contains(requestedItem)) {
+                        // Item exists – proceed with borrowing logic
+                        handler.sendToClient("BORROWED");
+                    } else {
+                        handler.sendToClient("NOT EXISTS");
+                    }
+                } else {
+                    handler.sendToClient("NOT EXISTS");
+                }
+            }
+            
+
             if (!catalog.containsKey(message.type)) {
                 catalog.put(message.type, new ArrayList<>()); //Create new list
             }

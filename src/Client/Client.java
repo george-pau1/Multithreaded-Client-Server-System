@@ -79,7 +79,7 @@ class Client {
         Thread writerThread = new Thread(new Runnable() {
             @Override
             public void run() {
-                requestCatalog();
+       //         requestCatalog();
                 while (true) {
                     String input = consoleInput.nextLine();
                     String[] variables = input.split(",");

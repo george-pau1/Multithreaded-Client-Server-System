@@ -1,15 +1,12 @@
 package library; 
 public class Book extends Item{
-    
-    private String title;
     private String author;
     private int pages;
     private String summary;
 
     public Book(String typeStr, String titleStr, String authorStr, int pageAmt, String sum, String checkedString)
     {
-        super(typeStr, checkedString);
-        title = titleStr;
+        super(typeStr, checkedString, titleStr);
         author = authorStr;
         pages = pageAmt; 
         summary = sum;
@@ -17,10 +14,6 @@ public class Book extends Item{
 
     public Book() {
         //TODO Auto-generated constructor stub
-    }
-
-    public String getTitle() {
-        return title;
     }
     
     public String getAuthor() {
@@ -40,7 +33,7 @@ public class Book extends Item{
     public String toString() {
         return "Book {" +
             "type='" + super.getType() + '\'' +
-            ", title='" + title + '\'' +
+            ", title='" + super.getTitle() + '\'' +
             ", author='" + author + '\'' +
             ", pages=" + pages +
             ", summary='" + summary + '\'' +

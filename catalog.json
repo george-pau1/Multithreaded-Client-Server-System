@@ -8,9 +8,12 @@
     "checkedOutBy": "George"
   },
   {
-    "type": "Item"
+    "type": "Item",
+    "title": "Star Wars" 
   },
   {
-    "type": "Item"
+    "type": "Item",
+    "title": "Star Trek"
+
   }
 ]
