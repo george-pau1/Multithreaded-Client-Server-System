@@ -2,6 +2,8 @@ package Client;
 import java.util.ArrayList;
 import java.util.Map;
 
+import com.google.gson.Gson;
+
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
@@ -18,6 +20,9 @@ public class ClientUI extends Application {
 
     private static Client clientInstance;
     private static ClientUI instance;
+
+    private String username;
+    private String password;
 
     private ObservableList<Item> itemData = FXCollections.observableArrayList();
     private TableView<Item> itemTable = new TableView<>();
@@ -57,8 +62,8 @@ public class ClientUI extends Application {
         loginStage.show();
 
         loginButton.setOnAction(e -> {
-            String username = usernameField.getText();
-            String password = passwordField.getText();
+            username = usernameField.getText();
+            password = passwordField.getText();
      //       if (clientInstance.login(username, password)) {
    //             loginStage.close();
                 showLibraryWindow(primaryStage);
@@ -118,10 +123,10 @@ public class ClientUI extends Application {
         borrowButton.setOnAction(e -> {
             Item selected = itemTable.getSelectionModel().getSelectedItem();
             if (selected != null) {
-     //           boolean success = clientInstance.sendBorrowRequest(selected.getType());
-       //         if (!success) showAlert("No more copies available.");
+                clientInstance.requestBorrow(selected.getType(), selected.getTitle(), username); // Get the title
             }
         });
+
 
         returnButton.setOnAction(e -> {
             Item selected = itemTable.getSelectionModel().getSelectedItem();
@@ -161,6 +166,27 @@ public class ClientUI extends Application {
             }
         });
     }
+
+
+    public static void receiveSuccessBorrow(String title) {
+        Platform.runLater(() -> {
+            Alert alert = new Alert(Alert.AlertType.INFORMATION);
+            alert.setTitle("Borrow Success");
+            alert.setHeaderText("You successfully borrowed: " + title);
+            alert.showAndWait();
+        });
+    }
+    
+    public static void receiveNotSuccessBorrow(String reason) {
+        Platform.runLater(() -> {
+            Alert alert = new Alert(Alert.AlertType.WARNING);
+            alert.setTitle("Borrow Failed");
+            alert.setHeaderText("Could not borrow item.");
+            alert.setContentText("Reason: " + reason);
+            alert.showAndWait();
+        });
+    }
+    
     
 }
 

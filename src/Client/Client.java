@@ -44,7 +44,7 @@ class Client {
         String[] variables = input.split(",");
         if (variables.length < 3) return;
     
-        Message request = new Message(variables[0], variables[1], variables[2]);
+        Message request = new Message(variables[0], variables[1], variables[2], variables[3]);
         Gson gson = new GsonBuilder().create();
         sendToServer(gson.toJson(request));
     }
@@ -86,7 +86,8 @@ class Client {
                     Message request = new Message(
                         variables[0],
                         variables[1],
-                        variables[2]
+                        variables[2],
+                        variables[3]
                     );
 
                     GsonBuilder builder = new GsonBuilder();
@@ -108,7 +109,7 @@ class Client {
         System.out.println("Raw input from server:\n" + input);
         Gson gson = new Gson();
         Message msg = gson.fromJson(input, Message.class);
-        if(msg.type.equals("CATALOG"))
+        if(msg.command.equals("CATALOG"))
         {
             //Comes here if reqeusting a Catalog
             Type type = new TypeToken<Map<String, ArrayList<Item>>>(){}.getType();
@@ -121,11 +122,31 @@ class Client {
             System.out.println("Received Catalog and sent to UI");
         }
 
+        if(msg.command.equals("BORROWRESULT"))
+        {
+            if(msg.input.equals("BORROWED"))
+            {
+                //Should come here if its a successful borrow
+                ClientUI.receiveSuccessBorrow(msg.type); // Send the title of the item successfully borrowed
+            }
+            else{
+                //Not successful borrow:
+                ClientUI.receiveNotSuccessBorrow(msg.input); // Send the reasoning why it wasn't successful
+            }
+        }
     }
 
     public void requestCatalog() {
         Gson gson = new Gson();
-        Message request = new Message("GET", "", "");  // Only type is needed for GET
+        Message request = new Message("GET", "", "", "");  // Only type is needed for GET
+        sendToServer(gson.toJson(request));
+    }
+
+    public void requestBorrow(String type, String title, String userID)
+    {
+        Gson gson = new Gson();
+        Item sendItem = new Item(type, null, title);
+        Message request = new Message("BORROW", type, gson.toJson(sendItem), userID);  
         sendToServer(gson.toJson(request));
     }
     

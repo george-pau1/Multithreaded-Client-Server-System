@@ -5,15 +5,16 @@
     "author": "J.R.R. Tolkien",
     "pages": 310,
     "summary": "Fantasy novel",
-    "checkedOutBy": "George"
+    "checkedOutBy": ""
   },
   {
     "type": "Item",
-    "title": "Star Wars" 
+    "title": "Star Wars", 
+    "checkedOutBy": ""
   },
   {
     "type": "Item",
-    "title": "Star Trek"
-
+    "title": "Star Trek",
+    "checkedOutBy": ""
   }
 ]
