@@ -108,6 +108,35 @@ public class ClientUI extends Application {
         searchField.setPromptText("Search items...");
         Button searchButton = new Button("Search");
 
+        searchButton.setOnAction(e -> {
+            String searchFor = searchField.getText();
+            boolean foundResult = false;
+            if(searchFor.equals(""))
+            {
+                itemTable.setItems(itemData);
+                foundResult = true;
+            }
+            ObservableList<Item> searchItems = FXCollections.observableArrayList(); // Make new filter
+            
+            for(Item item: itemData)
+            {
+                if(searchFor.equals(item.getTitle()))
+                {
+                    searchItems.add(item);
+                    foundResult = true;
+                }
+            }
+            if(foundResult)
+            {
+                itemTable.setItems(searchItems);
+            }
+            else{
+                showAlert("Item Not Found");
+            }  
+        });
+
+
+
         //SORTING
 
         ChoiceBox<String> sortChoiceBox = new ChoiceBox<>();
@@ -135,7 +164,6 @@ public class ClientUI extends Application {
             }
             else{
                 ObservableList<Item> filteredItems = FXCollections.observableArrayList(); // Make new filter
-                
                 for(Item item: itemData)
                 {
                     if(item.getType().equals(selected))
@@ -144,6 +172,7 @@ public class ClientUI extends Application {
                     }
                    
                 }
+                itemTable.setItems(filteredItems);
             }
         });
 
