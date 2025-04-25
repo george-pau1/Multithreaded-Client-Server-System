@@ -149,6 +149,14 @@ class Client {
         Message request = new Message("BORROW", type, gson.toJson(sendItem), userID);  
         sendToServer(gson.toJson(request));
     }
+
+    public void requestReturn(String type, String title, String userID)
+    {
+        Gson gson = new Gson();
+        Item sendItem = new Item(type, null, title);
+        Message request = new Message("RETURN", type, gson.toJson(sendItem), userID);
+        sendToServer(gson.toJson(request));
+    }
     
 
     protected void sendToServer(String string) {

@@ -93,16 +93,6 @@ public class ClientUI extends Application {
         itemTable.getColumns().add(typeColumn);
         itemTable.getColumns().add(nameColumn);
 
-
-
-        // Sample 
-        // ObservableList<Item> sampleItems = FXCollections.observableArrayList(
-        //     new Item("Book", null),
-        //     new Item("DVD", null),
-        //     new Item("Magazine", null)
-        // );
-        // itemTable.setItems(sampleItems);
-
         Button borrowButton = new Button("Borrow Selected");
         Button returnButton = new Button("Return Selected");
         Button logoutButton = new Button("Logout");
@@ -131,7 +121,7 @@ public class ClientUI extends Application {
         returnButton.setOnAction(e -> {
             Item selected = itemTable.getSelectionModel().getSelectedItem();
             if (selected != null) {
-    //            clientInstance.sendReturnRequest(selected.getType());
+                clientInstance.requestReturn(selected.getType(), selected.getTitle(), username);
             }
         });
 
