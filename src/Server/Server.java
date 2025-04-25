@@ -142,7 +142,7 @@ class Server {
                 // 1. Deserialize the incoming item request
                 Item requestedItem = gson.fromJson(message.input, Item.class);
 
-                Message response = new Message("RETURNRESULT", requestedItem.getTitle(), "NOTRETURNED", message.sender); //Starts with assuming good
+                Message response = new Message("RETURNRESULT", "", "INVALID", message.sender); //Starts with assuming good
                 
                 System.out.println(message.input);
                 // 2. Check if the catalog has this type (e.g., "Book")
@@ -153,18 +153,18 @@ class Server {
                     boolean found = false;
                     for (Item item : items) {
                         if (item.getTitle().equals(requestedItem.getTitle())) {
-                            // 4. Check if it's already checked out
-                            if (item.getCheckedOutBy() == null || item.getCheckedOutBy().isEmpty()) {
-                                // 5. Set borrower
-                                item.setCheckedOutBy(message.sender); // <-- update the value
-                                System.out.println("Borrowed");
+                            // 4. Check it's checked out
+                            if (item.getCheckedOutBy() != null) {
+                                // 5. Set borrower to null
+                                item.setCheckedOutBy(null); // <-- update the value to no one borrowing right now
+                                System.out.println("Returned");
 
-                                response.setInput("BORROWED"); // Makes the input of the message notNull to showcase valid borrow
+                                response.setInput("RETURNED"); // Makes the input of the message notNull to showcase valid borrow
                                 response.setType(requestedItem.getTitle()); // Sender includes the title now
                                 String responseJson = gson.toJson(response);
                                 handler.sendToClient(responseJson);
                             } else {
-                                response.setInput("ALREADY BORROWED");
+                                response.setInput("NOTRETURNED");
                                 String responseJson = gson.toJson(response); // Send the null string to showcase invalid
                                 handler.sendToClient(responseJson);
                             }
@@ -199,9 +199,6 @@ class Server {
                     catalog.get(message.type).add(new Item());
                     output = "New Item";
                     break;
-                // case "strip":
-                //     temp = message.input.replace(" ", "");
-                //     break;
             }
         } catch (Exception e) {
             e.printStackTrace();
