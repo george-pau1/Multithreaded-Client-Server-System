@@ -1,1 +1,1 @@
-{"Item":[{"type":"Item","title":"Star Wars","checkedOutBy":""},{"type":"Item","title":"Star Trek","checkedOutBy":""}],"Book":[{"author":"J.R.R. Tolkien","pages":310,"summary":"Fantasy novel","type":"Book","title":"The Hobbit","checkedOutBy":""}]}
+{"Item":[{"type":"Item","title":"Star Wars","checkedOutBy":"asdf"},{"type":"Item","title":"Star Trek","checkedOutBy":""}],"Book":[{"author":"J.R.R. Tolkien","pages":310,"summary":"Fantasy novel","type":"Book","title":"The Hobbit","checkedOutBy":""}]}

@@ -66,7 +66,9 @@ public class ClientUI extends Application {
             password = passwordField.getText();
      //       if (clientInstance.login(username, password)) {
    //             loginStage.close();
+                //clientInstance.requestUserItems(username);
                 showLibraryWindow(primaryStage);
+
      //       } else {
     //            showAlert("Login failed. Try again.");
      //       }
@@ -95,10 +97,16 @@ public class ClientUI extends Application {
 
         Button borrowButton = new Button("Borrow Selected");
         Button returnButton = new Button("Return Selected");
+        Button myItemsButton = new Button("My Items");
+            myItemsButton.setOnAction(e -> {
+                clientInstance.requestUserItems(username);
+            });
+        
+
         Button logoutButton = new Button("Logout");
         Button quitButton = new Button("Quit");
 
-        HBox buttonBar = new HBox(borrowButton, returnButton, logoutButton, quitButton);
+        HBox buttonBar = new HBox(borrowButton, returnButton, myItemsButton, logoutButton, quitButton);
         buttonBar.setSpacing(10);
 
         VBox layout = new VBox(searchBar, itemTable, buttonBar);
@@ -135,6 +143,37 @@ public class ClientUI extends Application {
         quitButton.setOnAction(e -> Platform.exit());
     }
 
+    public void showMyItems(Map<String, ArrayList<Item>> myItemsMap) {
+        Stage myItemsStage = new Stage();
+        TableView<Item> myItemsTable = new TableView<>();
+        ObservableList<Item> myItemsData = FXCollections.observableArrayList();
+    
+        // Set up columns
+        TableColumn<Item, String> typeCol = new TableColumn<>("Type");
+        typeCol.setCellValueFactory(new PropertyValueFactory<>("type"));
+    
+        TableColumn<Item, String> titleCol = new TableColumn<>("Title");
+        titleCol.setCellValueFactory(new PropertyValueFactory<>("title"));
+    
+        myItemsTable.getColumns().addAll(typeCol, titleCol);
+    
+        // Populate the table
+        for (ArrayList<Item> itemList : myItemsMap.values()) {
+            myItemsData.addAll(itemList);
+        }
+        myItemsTable.setItems(myItemsData);
+    
+        VBox layout = new VBox(new Label("Items You Checked Out:"), myItemsTable);
+        layout.setSpacing(10);
+        layout.setPadding(new Insets(10));
+    
+        Scene scene = new Scene(layout, 400, 300);
+        myItemsStage.setScene(scene);
+        myItemsStage.setTitle("My Checked Out Items");
+        myItemsStage.show();
+    }
+    
+
     private void showAlert(String message) {
         Alert alert = new Alert(Alert.AlertType.ERROR);
         alert.setHeaderText("Invalid Action");
@@ -152,6 +191,15 @@ public class ClientUI extends Application {
         Platform.runLater(() -> {
             itemData.clear();
             for (ArrayList<Item> itemList : catalog.values()) {
+                itemData.addAll(itemList);
+            }
+        });
+    }
+
+    private void updateUserCatalog(Map<String, ArrayList<Item>> userCatalog) {
+        Platform.runLater(() -> {
+            itemData.clear();
+            for (ArrayList<Item> itemList : userCatalog.values()) {
                 itemData.addAll(itemList);
             }
         });
@@ -175,6 +223,13 @@ public class ClientUI extends Application {
             alert.setHeaderText(message);
             alert.showAndWait();
         });
+    }
+
+
+    public static void receiveUserCatalog(Map<String, ArrayList<Item>> catalog) {
+        if (instance != null) {
+            instance.updateUserCatalog(catalog);
+        }
     }
 }
 

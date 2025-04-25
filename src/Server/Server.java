@@ -15,6 +15,9 @@ import java.util.Map;
 import library.*;
 
 import com.google.gson.Gson;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import com.google.gson.reflect.TypeToken;
 
 import Message.Message;
@@ -50,10 +53,7 @@ class Server {
                 System.out.println(catalog.get(key).get(i).toString());
             }
         }
-
-        saveToFile(catalog);
         
-
         while (true) {
             Socket clientSocket = serverSock.accept();
             System.out.println("Connecting to... " + clientSocket);
@@ -188,9 +188,40 @@ class Server {
                 return;
             }
 
+            if (message.command.equals("GETUSERITEMS"))
+            {
+                Map<String, ArrayList<Item>> userItems = new HashMap<>();
+
+                for (Map.Entry<String, ArrayList<Item>> entry : this.catalog.entrySet()) {
+                    ArrayList<Item> filteredList = new ArrayList<>();
+                
+                    for (Item item : entry.getValue()) {
+                        if (item.getCheckedOutBy().equals(message.sender)) {
+                            filteredList.add(item); 
+                        }
+                    }
+                
+                    if (!filteredList.isEmpty()) {
+                        userItems.put(entry.getKey(), filteredList);
+                    }
+                }
+
+
+
+                String userItemsJson = gson.toJson(userItems);
+                
+                Message response = new Message("RETURNUSERITEMS", "", userItemsJson, ""); 
+                String responseJson = gson.toJson(response); 
+                System.out.println("Received GetUserItems Request");
+                handler.sendToClient(responseJson);
+                return;
+            }
+
             if (!catalog.containsKey(message.type)) {
                 catalog.put(message.type, new ArrayList<>()); //Create new list
             }
+
+
 
             switch (message.type) {
                 case "Book":
@@ -218,11 +249,11 @@ class Server {
           //  Reader reader = new FileReader("../catalog.json");
 
 
-           Reader reader = new FileReader("savedcatalog.json"); // Changed from catalog.json
+           Reader reader = new FileReader("savedcatalog.json"); 
 
 
      //       catalog = gson.fromJson(reader, new TypeToken<List<Item>>(){}.getType());
-
+            JsonObject object = gson.fromJson(reader, JsonObject.class); // Superclass to cast down when traversing
             
             //Create map of all the items in json
             //This creates list of maps with json keys as keys and values of the variables as the values
@@ -230,32 +261,54 @@ class Server {
 
             // Map<Item, Integer> catalog = new HashMap();
 
-            for (Map<String, Object> map : rawItems) {
+            // for (Map<String, Object> map : rawItems) {
                 
-                //Get the type of the object:
-                String type = (String) map.get("type"); // Have to cast since it's an object returned
+            //     //Get the type of the object:
+            //     String type = (String) map.get("type"); // Have to cast since it's an object returned
 
-                String typeClass = "library."+type;
+            //     String typeClass = "library."+type;
 
-                Class<?> c = Class.forName(typeClass);
+            //     Class<?> c = Class.forName(typeClass);
                 
 
-                //NOW NEED TO DO THIS to ENSURE compiler knows all the potential classes are subclass of Item:
-                Class<? extends Item> itemClass = c.asSubclass(Item.class);
+            //     //NOW NEED TO DO THIS to ENSURE compiler knows all the potential classes are subclass of Item:
+            //     Class<? extends Item> itemClass = c.asSubclass(Item.class);
 
-                //Need to convert it back to json to get the actual object as a whole
-                String json = gson.toJson(map);
+            //     //Need to convert it back to json to get the actual object as a whole
+            //     String json = gson.toJson(map);
 
-                //Now add the entire object to the map
-                if (!catalog.containsKey(type)) {
-                    catalog.put(type, new ArrayList<>()); //Create new list
+            //     //Now add the entire object to the map
+            //     if (!catalog.containsKey(type)) {
+            //         catalog.put(type, new ArrayList<>()); //Create new list
+            //     }
+                
+            //     //Get the entire object from orignal json
+                
+
+            //     // Add to the list for key
+            //     catalog.get(type).add(gson.fromJson(json, itemClass));
+            // }
+            
+            
+
+            for (Map.Entry<String, JsonElement> entry : object.entrySet()) {
+            String type = entry.getKey();
+            JsonArray array = entry.getValue().getAsJsonArray();
+
+            ArrayList<Item> itemList = new ArrayList<>();
+
+            for (JsonElement element : array) {
+                Item item;
+
+                if (type.equals("Book")) {
+                    item = gson.fromJson(element, Book.class);
+                } else { // default to Item
+                    item = gson.fromJson(element, Item.class);
                 }
-                
-                //Get the entire object from orignal json
-                
 
-                // Add to the list for key
-                catalog.get(type).add(gson.fromJson(json, itemClass));
+                itemList.add(item);
+            }
+            catalog.put(type, itemList);
             }
             reader.close();
         }
