@@ -122,7 +122,7 @@ class Client {
             System.out.println("Received Catalog and sent to UI");
         }
 
-        if(msg.command.equals("USERITEMS")) {
+        if(msg.command.equals("RETURNUSERITEMS")) {
             Type type = new TypeToken<Map<String, ArrayList<Item>>>(){}.getType();
             Map<String, ArrayList<Item>> catalog = gson.fromJson(msg.input, type);
             ClientUI.receiveUserCatalog(catalog);  // Send to UI
@@ -166,7 +166,7 @@ class Client {
     public void requestBorrow(String type, String title, String userID)
     {
         Gson gson = new Gson();
-        Item sendItem = new Item(type, null, title);
+        Item sendItem = new Item(type, null, title,null);
         Message request = new Message("BORROW", type, gson.toJson(sendItem), userID);  
         sendToServer(gson.toJson(request));
     }
@@ -174,7 +174,7 @@ class Client {
     public void requestReturn(String type, String title, String userID)
     {
         Gson gson = new Gson();
-        Item sendItem = new Item(type, null, title);
+        Item sendItem = new Item(type, null, title, null);
         Message request = new Message("RETURN", type, gson.toJson(sendItem), userID);
         sendToServer(gson.toJson(request));
     }

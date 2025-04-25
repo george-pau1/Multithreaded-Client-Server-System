@@ -4,9 +4,9 @@ public class Book extends Item{
     private int pages;
     private String summary;
 
-    public Book(String typeStr, String titleStr, String authorStr, int pageAmt, String sum, String checkedString)
+    public Book(String typeStr, String titleStr, String authorStr, int pageAmt, String sum, String checkedString, String imagePath)
     {
-        super(typeStr, checkedString, titleStr);
+        super(typeStr, checkedString, titleStr, imagePath);
         author = authorStr;
         pages = pageAmt; 
         summary = sum;

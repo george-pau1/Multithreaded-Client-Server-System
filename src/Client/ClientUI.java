@@ -1,4 +1,5 @@
 package Client;
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Map;
 
@@ -12,9 +13,11 @@ import javafx.geometry.Insets;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 import javafx.stage.Stage;
 import library.Item;
+import javafx.scene.media.AudioClip;
 
 public class ClientUI extends Application {
 
@@ -25,6 +28,13 @@ public class ClientUI extends Application {
     private String password;
 
     private ObservableList<Item> itemData = FXCollections.observableArrayList();
+
+    private AudioClip checkoutSound;
+    private AudioClip returnSound;
+    private AudioClip invalidLoginSound;
+    private AudioClip inLibrarySound;
+
+
     private TableView<Item> itemTable = new TableView<>();
 
     public ClientUI() {
@@ -40,7 +50,17 @@ public class ClientUI extends Application {
     @Override
     public void start(Stage primaryStage) {
         showLoginWindow(primaryStage);
-        clientInstance.requestCatalog(); 
+        clientInstance.requestCatalog();
+
+        //Load all sounds:
+        checkoutSound = new AudioClip(getClass().getResource("/sounds/checkout.wav").toExternalForm());
+        inLibrarySound = new AudioClip(getClass().getResource("/sounds/inlibrary.wav").toExternalForm());
+        returnSound = new AudioClip(getClass().getResource("/sounds/return.wav").toExternalForm());
+        invalidLoginSound = new AudioClip(getClass().getResource("/sounds/invalidLogin.wav").toExternalForm());
+
+        //Make it loop forever
+        inLibrarySound.setCycleCount(AudioClip.INDEFINITE); 
+
     }
 
     private void showLoginWindow(Stage primaryStage) {
@@ -64,6 +84,7 @@ public class ClientUI extends Application {
         loginButton.setOnAction(e -> {
             username = usernameField.getText();
             password = passwordField.getText();
+            checkoutSound.play(); 
      //       if (clientInstance.login(username, password)) {
    //             loginStage.close();
                 //clientInstance.requestUserItems(username);
@@ -95,6 +116,19 @@ public class ClientUI extends Application {
         itemTable.getColumns().add(typeColumn);
         itemTable.getColumns().add(nameColumn);
 
+        //Get items details whenever the user double cliscks the button twice
+        itemTable.setRowFactory(tv -> {
+            TableRow<Item> row = new TableRow<>();
+            row.setOnMouseClicked(event -> {
+                if (event.getClickCount() == 2 && (!row.isEmpty())) {
+                    Item rowData = row.getItem();
+                    showItemDetails(rowData);
+                }
+            });
+            return row;
+        });
+        
+
         Button borrowButton = new Button("Borrow Selected");
         Button returnButton = new Button("Return Selected");
         Button myItemsButton = new Button("My Items");
@@ -122,6 +156,7 @@ public class ClientUI extends Application {
             Item selected = itemTable.getSelectionModel().getSelectedItem();
             if (selected != null) {
                 clientInstance.requestBorrow(selected.getType(), selected.getTitle(), username); // Get the title
+                checkoutSound.play();
             }
         });
 
@@ -130,6 +165,7 @@ public class ClientUI extends Application {
             Item selected = itemTable.getSelectionModel().getSelectedItem();
             if (selected != null) {
                 clientInstance.requestReturn(selected.getType(), selected.getTitle(), username);
+                returnSound.play();
             }
         });
 
@@ -156,6 +192,8 @@ public class ClientUI extends Application {
         titleCol.setCellValueFactory(new PropertyValueFactory<>("title"));
     
         myItemsTable.getColumns().addAll(typeCol, titleCol);
+        
+
     
         // Populate the table
         for (ArrayList<Item> itemList : myItemsMap.values()) {
@@ -198,10 +236,7 @@ public class ClientUI extends Application {
 
     private void updateUserCatalog(Map<String, ArrayList<Item>> userCatalog) {
         Platform.runLater(() -> {
-            itemData.clear();
-            for (ArrayList<Item> itemList : userCatalog.values()) {
-                itemData.addAll(itemList);
-            }
+            ClientUI.instance.showMyItems(userCatalog);
         });
     }
 
@@ -226,8 +261,44 @@ public class ClientUI extends Application {
     }
 
 
+    private void showItemDetails(Item item) {
+        Stage detailStage = new Stage();
+        VBox layout = new VBox();
+        layout.setSpacing(10);
+        layout.setPadding(new Insets(10));
+    
+        Label titleLabel = new Label("Title: " + item.getTitle());
+        Label typeLabel = new Label("Type: " + item.getType());
+        Label summaryLabel = new Label("Summary: ");
+        
+        ImageView imageView = new ImageView();
+        imageView.setFitWidth(200);
+        imageView.setFitHeight(300);
+        imageView.setPreserveRatio(true);
+    
+        try {
+            System.out.println(item.getImagePath());
+            if (item.getImagePath() != null) {
+                imageView.setImage(new javafx.scene.image.Image(getClass().getResourceAsStream("/images/" + item.getImagePath())));
+            }
+        } catch (Exception e) {
+            System.out.println("Can't load image");
+        }
+    
+        layout.getChildren().addAll(titleLabel, typeLabel, summaryLabel, imageView);
+    
+        Scene scene = new Scene(layout, 300, 500);
+        detailStage.setScene(scene);
+        detailStage.setTitle(item.getTitle() + " Details");
+        detailStage.show();
+    }
+    
+
+    
+
+    
     public static void receiveUserCatalog(Map<String, ArrayList<Item>> catalog) {
-        if (instance != null) {
+        if (instance != null) { // Understand the use of this instance and why to use it 
             instance.updateUserCatalog(catalog);
         }
     }
