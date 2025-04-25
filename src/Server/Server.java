@@ -106,6 +106,7 @@ class Server {
                             if (item.getCheckedOutBy() == null || item.getCheckedOutBy().isEmpty()) {
                                 // 5. Set borrower
                                 item.setCheckedOutBy(message.sender); // <-- update the value
+                                saveToFile(catalog); // Save the new catalog to file
                                 System.out.println("Borrowed");
 
                                 response.setInput("BORROWED"); // Makes the input of the message notNull to showcase valid borrow
@@ -157,6 +158,7 @@ class Server {
                             if (item.getCheckedOutBy() != null) {
                                 // 5. Set borrower to null
                                 item.setCheckedOutBy(null); // <-- update the value to no one borrowing right now
+                                saveToFile(catalog); // Save this to file as well
                                 System.out.println("Returned");
 
                                 response.setInput("RETURNED"); // Makes the input of the message notNull to showcase valid borrow
@@ -193,10 +195,12 @@ class Server {
             switch (message.type) {
                 case "Book":
                     catalog.get(message.type).add(new Book());
+                    saveToFile(catalog);
                     output = "New Book";
                     break;
                 case "Item":
                     catalog.get(message.type).add(new Item());
+                    saveToFile(catalog);
                     output = "New Item";
                     break;
             }
@@ -214,7 +218,7 @@ class Server {
           //  Reader reader = new FileReader("../catalog.json");
 
 
-           Reader reader = new FileReader("catalog.json");
+           Reader reader = new FileReader("savedcatalog.json"); // Changed from catalog.json
 
 
      //       catalog = gson.fromJson(reader, new TypeToken<List<Item>>(){}.getType());
@@ -269,6 +273,7 @@ class Server {
             Gson gson = new Gson();
 
             Writer writer = new FileWriter("savedcatalog.json");
+            System.out.println("Saved in File");
             gson.toJson(items, writer);
             writer.close();
         }

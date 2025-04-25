@@ -127,11 +127,24 @@ class Client {
             if(msg.input.equals("BORROWED"))
             {
                 //Should come here if its a successful borrow
-                ClientUI.receiveSuccessBorrow(msg.type); // Send the title of the item successfully borrowed
+                ClientUI.showAlert("success", msg.type, "Successfully Borrowed"); // Send the title of the item successfully borrowed
             }
             else{
                 //Not successful borrow:
-                ClientUI.receiveNotSuccessBorrow(msg.input); // Send the reasoning why it wasn't successful
+                ClientUI.showAlert("fail", msg.type, "Failed to Borrow"); // Send the reasoning why it wasn't successful
+            }
+        }
+
+        if(msg.command.equals("RETURNRESULT"))
+        {
+            if(msg.input.equals("RETURNED"))
+            {
+                //Should come here if its a successful borrow
+                ClientUI.showAlert("success", msg.type, "Successfully Returned"); // Send the title of the item successfully borrowed
+            }
+            else{
+                //Not successful borrow:
+                ClientUI.showAlert("fail", msg.type, "Failed to Return: Item Already Checked Out"); // Send the reasoning why it wasn't successful
             }
         }
     }

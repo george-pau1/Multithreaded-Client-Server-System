@@ -158,25 +158,23 @@ public class ClientUI extends Application {
     }
 
 
-    public static void receiveSuccessBorrow(String title) {
+    public static void showAlert(String type, String title, String message) {
         Platform.runLater(() -> {
-            Alert alert = new Alert(Alert.AlertType.INFORMATION);
-            alert.setTitle("Borrow Success");
-            alert.setHeaderText("You successfully borrowed: " + title);
+            Alert.AlertType alertType;
+    
+            if (type.equals("success")) {
+                alertType = Alert.AlertType.INFORMATION;
+            } else if (type.equals("fail")) {
+                alertType = Alert.AlertType.WARNING;
+            } else {
+                alertType = Alert.AlertType.NONE;
+            }
+    
+            Alert alert = new Alert(alertType);
+            alert.setTitle(title);
+            alert.setHeaderText(message);
             alert.showAndWait();
         });
     }
-    
-    public static void receiveNotSuccessBorrow(String reason) {
-        Platform.runLater(() -> {
-            Alert alert = new Alert(Alert.AlertType.WARNING);
-            alert.setTitle("Borrow Failed");
-            alert.setHeaderText("Could not borrow item.");
-            alert.setContentText("Reason: " + reason);
-            alert.showAndWait();
-        });
-    }
-    
-    
 }
 
