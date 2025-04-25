@@ -100,12 +100,58 @@ public class ClientUI extends Application {
 
         itemTable.setItems(itemData); // Gets the key value pairs from the catalog
 
+        //Loop forever
+        inLibrarySound.play();
+
+
         TextField searchField = new TextField();
         searchField.setPromptText("Search items...");
         Button searchButton = new Button("Search");
 
-        HBox searchBar = new HBox(searchField, searchButton);
+        //SORTING
+
+        ChoiceBox<String> sortChoiceBox = new ChoiceBox<>();
+        sortChoiceBox.getItems().addAll("Sort by Title", "Sort by Type");
+        sortChoiceBox.setValue("Sort by Title"); // Default
+
+        sortChoiceBox.setOnAction(e -> {
+            String selected = sortChoiceBox.getValue();
+            if (selected.equals("Sort by Title")) {
+                itemData.sort((a, b) -> a.getTitle().compareToIgnoreCase(b.getTitle()));
+            } else if (selected.equals("Sort by Type")) {
+                itemData.sort((a, b) -> a.getType().compareToIgnoreCase(b.getType()));
+            }
+        });
+
+        ChoiceBox<String> filterChoiceBox = new ChoiceBox<>();
+        filterChoiceBox.getItems().addAll("All", "Book", "Movie");
+        filterChoiceBox.setValue("All");
+
+        filterChoiceBox.setOnAction(e -> {
+            String selected = filterChoiceBox.getValue();
+            if(selected.equals("All"))
+            {
+                itemTable.setItems(itemData);
+            }
+            else{
+                ObservableList<Item> filteredItems = FXCollections.observableArrayList(); // Make new filter
+                
+                for(Item item: itemData)
+                {
+                    if(item.getType().equals(selected))
+                    {
+                        filteredItems.add(item);
+                    }
+                   
+                }
+            }
+        });
+
+
+        HBox searchBar = new HBox(searchField, searchButton, sortChoiceBox, filterChoiceBox);
         searchBar.setSpacing(10);
+
+
 
         TableColumn<Item, String> typeColumn = new TableColumn<>("Type");
         typeColumn.setCellValueFactory(new PropertyValueFactory<>("type"));
@@ -171,12 +217,15 @@ public class ClientUI extends Application {
 
         logoutButton.setOnAction(e -> {
     //        clientInstance.logout();
-            
+            inLibrarySound.stop();
             showLoginWindow(primaryStage);
             Platform.exit(); // Will this throw any issues????
         });
 
-        quitButton.setOnAction(e -> Platform.exit());
+        quitButton.setOnAction(e -> {
+            Platform.exit();
+            inLibrarySound.stop();
+        });
     }
 
     public void showMyItems(Map<String, ArrayList<Item>> myItemsMap) {
