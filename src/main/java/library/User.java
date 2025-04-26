@@ -1,4 +1,4 @@
-package main.java.library;
+package library;
 
 public class User {
     private String username;

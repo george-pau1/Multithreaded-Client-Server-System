@@ -1,4 +1,4 @@
-package main.java.library; 
+package library; 
 public class Book extends Item{
     private String author;
     private int pages;

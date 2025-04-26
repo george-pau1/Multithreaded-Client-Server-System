@@ -1,4 +1,4 @@
-package main.java.Client;
+package Client;
 import java.util.ArrayList;
 import java.util.Map;
 import java.util.Scanner;
@@ -11,10 +11,10 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
 
-import main.java.Message.Message;
-import main.java.library.Item;
+import Message.Message;
+import library.Item;
 
-class Client {
+public class Client {
 
     private static String host = "127.0.0.1";
     private BufferedReader fromServer;

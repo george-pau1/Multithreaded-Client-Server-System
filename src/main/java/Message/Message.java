@@ -1,4 +1,4 @@
-package main.java.Message;
+package Message;
 public class Message {
     public String command;
     public String type; 

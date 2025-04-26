@@ -1,9 +1,11 @@
-package main.java.Server;
+package Server;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.io.Reader;
 import java.io.Writer;
 import java.net.ServerSocket;
@@ -13,7 +15,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import main.java.library.*;
+import library.*;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -22,10 +24,10 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.reflect.TypeToken;
 
-import main.java.Message.Message;
+import Message.Message;
 
 
-class Server {
+public class Server {
 
     protected Map<String, ArrayList<Item>> catalog;
 
@@ -360,7 +362,17 @@ class Server {
           //  Reader reader = new FileReader("../catalog.json");
 
 
-           Reader reader = new FileReader("savedcatalog.json"); 
+          System.out.println("Available Resources:");
+            while (Thread.currentThread().getContextClassLoader().getResources("").hasMoreElements()) {
+                System.out.println(Thread.currentThread().getContextClassLoader().getResources("").nextElement());
+            }
+
+          InputStream inputStream = getClass().getClassLoader().getResourceAsStream("savedcatalog.json");
+          if (inputStream == null) {
+              throw new FileNotFoundException("savedcatalog.json not found in resources");
+          }
+          Reader reader = new InputStreamReader(inputStream);
+          
 
 
      //       catalog = gson.fromJson(reader, new TypeToken<List<Item>>(){}.getType());

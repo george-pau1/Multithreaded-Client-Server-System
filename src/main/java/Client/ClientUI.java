@@ -1,4 +1,4 @@
-package main.java.Client;
+package Client;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Map;
@@ -16,7 +16,7 @@ import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 import javafx.stage.Stage;
-import main.java.library.Item;
+import library.Item;
 import javafx.scene.media.AudioClip;
 
 public class ClientUI extends Application {
