@@ -3,6 +3,7 @@ import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.FileReader;
 import java.io.FileWriter;
+import java.io.IOException;
 import java.io.Reader;
 import java.io.Writer;
 import java.net.ServerSocket;
@@ -15,6 +16,7 @@ import java.util.Map;
 import library.*;
 
 import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -29,6 +31,26 @@ class Server {
 
     public static void main(String[] args) {
         new Server().runServer();
+
+        // List<User> users = new ArrayList<>();
+
+        // // Add users (example)
+        // users.add(new User("jake", "jakePass123"));
+        // users.add(new User("paul", "paulSecure456"));
+        // users.add(new User("charlie", "charliePwd789"));
+        // users.add(new User("george", "gp2015"));
+
+
+
+        // // Gson instance with pretty printing
+        // Gson gson = new GsonBuilder().setPrettyPrinting().create();
+
+        // try (FileWriter writer = new FileWriter("users.json")) {
+        //     gson.toJson(users, writer);
+        //     System.out.println("JSON file created successfully.");
+        // } catch (IOException e) {
+        //     e.printStackTrace();
+        // }
     }
 
     private List<ClientHandler> handlers = new ArrayList<>();
@@ -217,24 +239,113 @@ class Server {
                 return;
             }
 
-            if (!catalog.containsKey(message.type)) {
-                catalog.put(message.type, new ArrayList<>()); //Create new list
+            if( message.command.equals("ADDREVIEW"))
+            {
+                String type = message.type; 
+                String title = message.input;
+
+                ArrayList<Item> items = catalog.get(type);
+
+                if (items != null) {
+                    for (Item item : items) {
+                        if(item.getTitle().equals(title))
+                        {
+                            item.addReview(message.sender);
+                            for(Integer i: item.getReviews())
+                            {
+                                System.out.println("HERE"+i);
+                            }
+                        }
+                    }
+                    saveToFile(catalog);
+                }
+                else{
+                    System.out.println("Didn't add any reviews");
+                }
             }
 
-
-
-            switch (message.type) {
-                case "Book":
-                    catalog.get(message.type).add(new Book());
-                    saveToFile(catalog);
-                    output = "New Book";
-                    break;
-                case "Item":
-                    catalog.get(message.type).add(new Item());
-                    saveToFile(catalog);
-                    output = "New Item";
-                    break;
+            
+            if (message.command.equals("VALIDATEUSER")) {
+                try {
+                    Reader reader = new FileReader("users.json");
+                    List<User> users = gson.fromJson(reader, new TypeToken<List<User>>(){}.getType());
+                    reader.close();
+            
+                    boolean valid = false;
+                    for (User user : users) {
+                        if (user.getUsername().equals(message.type) && 
+                            user.getPassword().equals(message.input)) {
+                            valid = true;
+                            break;
+                        }
+                    }
+            
+                    Message response;
+                    if (valid) {
+                        response = new Message("VALIDATERESULT", "", "SUCCESS", message.sender);
+                    } else {
+                        response = new Message("VALIDATERESULT", "", "FAILURE", message.sender);
+                    }
+            
+                    String responseJson = gson.toJson(response);
+                    handler.sendToClient(responseJson);
+            
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
             }
+            
+         
+            if (message.command.equals("RESETPASSWORD")) {
+                
+                String targetUsername = message.type;
+                String newPassword = message.input;
+            
+                List<User> users;
+                try (Reader reader = new FileReader("users.json")) {
+                    users = gson.fromJson(reader, new TypeToken<List<User>>() {}.getType());
+                }
+            
+                boolean found = false;
+                for (User user : users) {
+                    if (user.getUsername().equals(targetUsername)) {
+                        user.resetPassword(newPassword);
+                        found = true;
+                        break;
+                    }
+                }
+            
+                if (found) {
+                    try (Writer writer = new FileWriter("users.json")) {
+                        gson.toJson(users, writer);
+                    }
+                }
+                Message response;
+                if (found) {
+                    response = new Message("RESETPASSWORDRESULT", "", "SUCCESS", message.sender);
+                } else {
+                    response = new Message("RESETPASSWORDRESULT", "", "FAILURE", message.sender);
+                }
+                String responseJson = gson.toJson(response);
+                handler.sendToClient(responseJson);
+                return;
+            }
+            
+            // if (!catalog.containsKey(message.type)) {
+            //     catalog.put(message.type, new ArrayList<>()); //Create new list
+            // }
+            // switch (message.type) {
+            //     case "Book":
+            //         catalog.get(message.type).add(new Book());
+            //         saveToFile(catalog);
+            //         output = "New Book";
+            //         break;
+            //     case "Item":
+            //         catalog.get(message.type).add(new Item());
+            //         saveToFile(catalog);
+            //         output = "New Item";
+            //         break;
+            // }
         } catch (Exception e) {
             e.printStackTrace();
         }

@@ -22,7 +22,6 @@ class Client {
     private Scanner consoleInput = new Scanner(System.in);
 
     private java.util.function.Consumer<String> messageCallback; // MAKE SURE TO DELETE THIS LATER
-
     public static void main(String[] args) {
         Client client = new Client();
         try {
@@ -106,7 +105,7 @@ class Client {
         // if (messageCallback != null) {
         //     messageCallback.accept(input);  // forward raw string to UI
         // }
-        System.out.println("Raw input from server:\n" + input);
+   //     System.out.println("Raw input from server:\n" + input);
         Gson gson = new Gson();
         Message msg = gson.fromJson(input, Message.class);
         if(msg.command.equals("CATALOG"))
@@ -155,6 +154,18 @@ class Client {
                 ClientUI.showAlert("fail", msg.type, "Failed to Return: Item Already Checked Out"); // Send the reasoning why it wasn't successful
             }
         }
+
+        else if (msg.command.equals("VALIDATERESULT")) {
+            if (messageCallback != null) {
+                messageCallback.accept(msg.input);
+            }
+        }
+
+        else if (msg.command.equals("RESETPASSWORDRESULT")) {
+            if (messageCallback != null) {
+                messageCallback.accept(msg.input);
+            }
+        }
     }
 
     public void requestCatalog() {
@@ -184,6 +195,47 @@ class Client {
         Message request = new Message("GETUSERITEMS", "", "", username);
         sendToServer(gson.toJson(request));
     }
+
+    public void requestAddReview(String type, String title, int stars) {
+        // TODO Auto-generated method stub
+        Gson gson = new Gson();
+        Message request = new Message("ADDREVIEW", type, title, Integer.toString(stars));
+        sendToServer(gson.toJson(request));
+    }
+
+
+
+    public void sendLoginRequest(String username, String password, java.util.function.Consumer<Boolean> callback) {
+        Gson gson = new Gson();
+        Message loginMessage = new Message("VALIDATEUSER", username, password, "");
+        String requestJson = gson.toJson(loginMessage);
+    
+        sendToServer(requestJson);
+    
+        setOnMessageReceived(result -> {
+            boolean success = result.equals("SUCCESS");
+            callback.accept(success);
+        });
+    }
+
+    public void requestPasswordReset(String username, String newPassword, java.util.function.Consumer<Boolean> callback) {
+        
+        Gson gson = new Gson();
+        
+        Message request = new Message("RESETPASSWORD", username, newPassword, username);
+        sendToServer(gson.toJson(request));
+    
+        // Wait for server reply
+        setOnMessageReceived(result -> {
+            boolean success = result.equals("SUCCESS");
+            callback.accept(success);
+        });
+    }
+    
+    
+    
+    
+    
     
     
 
@@ -192,4 +244,5 @@ class Client {
         toServer.println(string);
         toServer.flush();
     }
+
 }

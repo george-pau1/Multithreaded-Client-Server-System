@@ -72,8 +72,9 @@ public class ClientUI extends Application {
         passwordField.setPromptText("Password");
 
         Button loginButton = new Button("Login");
+        Button resetPasswordButton = new Button("Reset Password");
 
-        VBox loginLayout = new VBox(usernameField, passwordField, loginButton);
+        VBox loginLayout = new VBox(usernameField, passwordField, loginButton, resetPasswordButton);
         loginLayout.setSpacing(10);
         loginLayout.setPadding(new Insets(10));
         Scene loginScene = new Scene(loginLayout, 300, 150);
@@ -81,18 +82,67 @@ public class ClientUI extends Application {
         loginStage.setTitle("Library Login");
         loginStage.show();
 
+        resetPasswordButton.setOnAction(e -> {
+            username = usernameField.getText();
+            password = passwordField.getText();
+            if (username == null || username.isEmpty()) {
+                showAlert("fail", "Error", "Please enter your username before resetting password.");
+                return;
+            }
+        
+            TextInputDialog dialog = new TextInputDialog();
+            dialog.setTitle("Reset Password");
+            dialog.setHeaderText(null);
+            dialog.setContentText("Enter your new password:");
+        
+            dialog.showAndWait().ifPresent(newPassword -> {
+                if (newPassword.equals("")) {
+                    showAlert("fail", "Error", "Password cannot be empty");
+                    return;
+                }
+        
+                // Send reset request with new password
+                clientInstance.requestPasswordReset(username, newPassword.trim(), success -> {
+                    Platform.runLater(() -> {
+                        resetPasswordButton.setDisable(false);
+                        if (success) {
+                            showAlert("success", "Password Reset", "Your password has been successfully reset.");
+                        } else {
+                            showAlert("fail", "Reset Failed", "Username not found. Please try again.");
+                        }
+                    });
+                });
+            });
+        });
+        
+
         loginButton.setOnAction(e -> {
             username = usernameField.getText();
             password = passwordField.getText();
-            checkoutSound.play(); 
-     //       if (clientInstance.login(username, password)) {
-   //             loginStage.close();
-                //clientInstance.requestUserItems(username);
-                showLibraryWindow(primaryStage);
+  //          checkoutSound.play(); 
 
-     //       } else {
-    //            showAlert("Login failed. Try again.");
-     //       }
+            if (username.isEmpty() || password.isEmpty()) {
+                showAlert("Please enter both username and password.");
+                return;
+            }
+
+            // While waiting diable the button
+            loginButton.setDisable(true);
+
+            // Send login request
+            clientInstance.sendLoginRequest(username, password, success -> {
+                Platform.runLater(() -> {
+                    loginButton.setDisable(false);
+                    if (success) {
+                        checkoutSound.play();
+                        loginStage.close();
+                        showLibraryWindow(primaryStage);
+                    } else {
+                        invalidLoginSound.play();
+                        showAlert("Login failed. Invalid username or password.");
+                    }
+                });
+            });
         });
     }
 
@@ -257,6 +307,62 @@ public class ClientUI extends Application {
         });
     }
 
+    private void showItemDetails(Item item) {
+        Stage detailStage = new Stage();
+        VBox layout = new VBox();
+        layout.setSpacing(10);
+        layout.setPadding(new Insets(10));
+    
+        Label titleLabel = new Label("Title: " + item.getTitle());
+        Label typeLabel = new Label("Type: " + item.getType());
+        Label summaryLabel = new Label("Summary: ");
+        
+        ImageView imageView = new ImageView();
+        imageView.setFitWidth(200);
+        imageView.setFitHeight(300);
+        imageView.setPreserveRatio(true);
+    
+        try {
+            System.out.println(item.getImagePath());
+            if (item.getImagePath() != null) {
+                imageView.setImage(new javafx.scene.image.Image(getClass().getResourceAsStream("/images/" + item.getImagePath())));
+            }
+        } catch (Exception e) {
+            System.out.println("Can't load image");
+        }
+
+        Button addReview = new Button("Add Review");
+        addReview.setOnAction(e -> {
+            TextInputDialog dialog = new TextInputDialog(); // Flow of adding reviews
+            dialog.setTitle("Add Review");
+            dialog.setHeaderText(null); // No big header text
+            dialog.setContentText("Enter stars (1-5):");
+        
+            dialog.showAndWait().ifPresent(input -> {
+                try {
+                    int stars = Integer.parseInt(input.trim());
+                    if (stars >= 1 && stars <= 5) {
+                        clientInstance.requestAddReview(item.getType(), item.getTitle(), stars);
+                        System.out.println("Sent review request: " + stars + " stars for " + item.getTitle());
+                        showAlert("success","Review Submitted" ,"Your review was submitted!");
+                    } else {
+                        showAlert("fail", "Invalid Input","Please enter a number between 1 and 5.");
+                    }
+                } catch (NumberFormatException ex) {
+                    showAlert("fail", "Invalid Input","Please enter a valid number.");
+                }
+            });
+        });
+        
+    
+        layout.getChildren().addAll(titleLabel, typeLabel, summaryLabel, imageView, addReview);
+    
+        Scene scene = new Scene(layout, 300, 500);
+        detailStage.setScene(scene);
+        detailStage.setTitle(item.getTitle() + " Details");
+        detailStage.show();
+    }
+
     public void showMyItems(Map<String, ArrayList<Item>> myItemsMap) {
         Stage myItemsStage = new Stage();
         TableView<Item> myItemsTable = new TableView<>();
@@ -339,37 +445,7 @@ public class ClientUI extends Application {
     }
 
 
-    private void showItemDetails(Item item) {
-        Stage detailStage = new Stage();
-        VBox layout = new VBox();
-        layout.setSpacing(10);
-        layout.setPadding(new Insets(10));
     
-        Label titleLabel = new Label("Title: " + item.getTitle());
-        Label typeLabel = new Label("Type: " + item.getType());
-        Label summaryLabel = new Label("Summary: ");
-        
-        ImageView imageView = new ImageView();
-        imageView.setFitWidth(200);
-        imageView.setFitHeight(300);
-        imageView.setPreserveRatio(true);
-    
-        try {
-            System.out.println(item.getImagePath());
-            if (item.getImagePath() != null) {
-                imageView.setImage(new javafx.scene.image.Image(getClass().getResourceAsStream("/images/" + item.getImagePath())));
-            }
-        } catch (Exception e) {
-            System.out.println("Can't load image");
-        }
-    
-        layout.getChildren().addAll(titleLabel, typeLabel, summaryLabel, imageView);
-    
-        Scene scene = new Scene(layout, 300, 500);
-        detailStage.setScene(scene);
-        detailStage.setTitle(item.getTitle() + " Details");
-        detailStage.show();
-    }
     
 
     

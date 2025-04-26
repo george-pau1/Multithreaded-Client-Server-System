@@ -1,1 +1,1 @@
-{"Item":[{"type":"Item","title":"Star Wars","imagePath":"item.jpg"},{"type":"Item","title":"Star Trek","imagePath":"item.jpg"}],"Book":[{"author":"J.R.R. Tolkien","pages":310,"summary":"Fantasy novel","type":"Book","title":"The Hobbit","imagePath":"book.jpeg"}]}
+{"Item":[{"type":"Item","title":"Star Wars","imagePath":"item.jpg","reviews":[2]},{"type":"Item","title":"Star Trek","imagePath":"item.jpg","reviews":[]}],"Book":[{"author":"J.R.R. Tolkien","pages":310,"summary":"Fantasy novel","type":"Book","title":"The Hobbit","imagePath":"book.jpeg","reviews":[]}]}
