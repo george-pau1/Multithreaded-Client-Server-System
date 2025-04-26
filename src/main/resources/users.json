@@ -1,0 +1,18 @@
+[
+  {
+    "username": "jake",
+    "password": "jakePass123"
+  },
+  {
+    "username": "paul",
+    "password": "paulSecure456"
+  },
+  {
+    "username": "charlie",
+    "password": "charliePwd789"
+  },
+  {
+    "username": "george",
+    "password": "gp2015"
+  }
+]
