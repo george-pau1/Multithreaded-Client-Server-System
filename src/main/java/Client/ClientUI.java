@@ -17,6 +17,7 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 import javafx.stage.Stage;
 import library.Item;
+import library.User;
 import javafx.scene.media.AudioClip;
 
 public class ClientUI extends Application {
@@ -134,9 +135,23 @@ public class ClientUI extends Application {
                 Platform.runLater(() -> {
                     loginButton.setDisable(false);
                     if (success) {
-                        checkoutSound.play();
-                        loginStage.close();
-                        showLibraryWindow(primaryStage);
+                        if(username.equals("librarian1") && password.equals("librarian123"))
+                        {
+                            //New window should appear here
+                            loginStage.close();
+                            showLibrarianWindow(); // ⬅️ New window
+                        }
+                        else if(username.equals("librarian45") && password.equals("librarian456"))
+                        {
+//New window should appear here
+                            loginStage.close();
+                            showLibrarianWindow(); // ⬅️ New window
+                        }
+                        else{
+                            checkoutSound.play();
+                            loginStage.close();
+                            showLibraryWindow(primaryStage);
+                        }
                     } else {
                         invalidLoginSound.play();
                         showAlert("Login failed. Invalid username or password.");
@@ -306,6 +321,72 @@ public class ClientUI extends Application {
             inLibrarySound.stop();
         });
     }
+
+    private void showLibrarianWindow() {
+            Stage librarianStage = new Stage();
+            VBox layout = new VBox(10);
+            layout.setPadding(new Insets(10));
+
+            Label titleLabel = new Label("Manage Users");
+            TableView<User> userTable = new TableView<>();
+            ObservableList<User> userData = FXCollections.observableArrayList();
+
+            TableColumn<User, String> usernameCol = new TableColumn<>("Username");
+            usernameCol.setCellValueFactory(new PropertyValueFactory<>("username"));
+
+            userTable.getColumns().add(usernameCol);
+            userTable.setItems(userData);
+
+            Button refreshButton = new Button("Refresh Users");
+            Button resetPasswordButton = new Button("Reset Selected User's Password");
+
+            refreshButton.setOnAction(e -> {
+                clientInstance.requestAllUsers(users -> {
+                    Platform.runLater(() -> {
+                        userData.clear();
+                        userData.addAll(users);
+                    });
+                });
+            });
+
+            resetPasswordButton.setOnAction(e -> {
+                User selectedUser = userTable.getSelectionModel().getSelectedItem();
+                if (selectedUser == null) {
+                    showAlert("fail", "No Selection", "Please select a user.");
+                    return;
+                }
+
+                TextInputDialog dialog = new TextInputDialog();
+                dialog.setTitle("Reset Password");
+                dialog.setHeaderText("Reset password for: " + selectedUser.getUsername());
+                dialog.setContentText("Enter new password:");
+
+                dialog.showAndWait().ifPresent(newPassword -> {
+                    if (newPassword.trim().isEmpty()) {
+                        showAlert("fail", "Error", "Password cannot be empty.");
+                        return;
+                    }
+                    clientInstance.requestPasswordReset(selectedUser.getUsername(), newPassword.trim(), success -> {
+                        Platform.runLater(() -> {
+                            if (success) {
+                                showAlert("success", "Success", "Password reset successfully.");
+                            } else {
+                                showAlert("fail", "Failure", "Password reset failed.");
+                            }
+                        });
+                    });
+                });
+            });
+
+            HBox buttonBar = new HBox(10, refreshButton, resetPasswordButton);
+            layout.getChildren().addAll(titleLabel, userTable, buttonBar);
+
+            Scene scene = new Scene(layout, 400, 500);
+            librarianStage.setScene(scene);
+            librarianStage.setTitle("Librarian Panel");
+            librarianStage.show();
+    }
+
 
     private void showItemDetails(Item item) {
         Stage detailStage = new Stage();

@@ -14,5 +14,13 @@
   {
     "username": "george",
     "password": "gp2015"
+  },
+  {
+    "username": "librarian1",
+    "password": "librarian123"
+  },
+  {
+    "username": "librarian45",
+    "password": "librarian456"
   }
 ]

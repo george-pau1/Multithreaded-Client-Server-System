@@ -8,6 +8,7 @@ Client/ChatClient.class
 Client/Client.class
 library/VideoGame.class
 Client/Client$1.class
+Server/Server$4.class
 library/Movie.class
 Server/Server$1.class
 Client/ChatClient$1.class
@@ -17,4 +18,5 @@ Message/Message.class
 Server/ClientHandler.class
 Server/Server$3.class
 Client/Client$2.class
+Client/Client$5.class
 Server/Server.class

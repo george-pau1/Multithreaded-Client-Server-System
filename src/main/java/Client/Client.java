@@ -1,7 +1,9 @@
 package Client;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Scanner;
+import java.util.function.Consumer;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
@@ -13,6 +15,7 @@ import com.google.gson.reflect.TypeToken;
 
 import Message.Message;
 import library.Item;
+import library.User;
 
 public class Client {
 
@@ -166,6 +169,13 @@ public class Client {
                 messageCallback.accept(msg.input);
             }
         }
+
+        else if (msg.command.equals("GETALLUSERS")) {
+            if (messageCallback != null) {
+                messageCallback.accept(input);
+            }
+        }
+        
     }
 
     public void requestCatalog() {
@@ -234,7 +244,24 @@ public class Client {
     
     
     
-    
+    public void requestAllUsers(Consumer<List<User>> callback) {
+        Gson gson = new Gson();
+        Message msg = new Message("GETUSERS", "", "",""); 
+        sendToServer(gson.toJson(msg));
+
+        setOnMessageReceived(result -> {
+            Message response = gson.fromJson(result, Message.class);
+            if (response.command.equals("GETALLUSERS")) {
+                List<User> users = gson.fromJson(response.input, new TypeToken<List<User>>(){}.getType());
+                for(User user: users)
+                {
+                    System.out.println(user);
+                }
+                callback.accept(users);
+            }
+        });
+    }
+
     
     
     

@@ -33,26 +33,6 @@ public class Server {
 
     public static void main(String[] args) {
         new Server().runServer();
-
-        // List<User> users = new ArrayList<>();
-
-        // // Add users (example)
-        // users.add(new User("jake", "jakePass123"));
-        // users.add(new User("paul", "paulSecure456"));
-        // users.add(new User("charlie", "charliePwd789"));
-        // users.add(new User("george", "gp2015"));
-
-
-
-        // // Gson instance with pretty printing
-        // Gson gson = new GsonBuilder().setPrettyPrinting().create();
-
-        // try (FileWriter writer = new FileWriter("users.json")) {
-        //     gson.toJson(users, writer);
-        //     System.out.println("JSON file created successfully.");
-        // } catch (IOException e) {
-        //     e.printStackTrace();
-        // }
     }
 
     private List<ClientHandler> handlers = new ArrayList<>();
@@ -220,7 +200,8 @@ public class Server {
                     ArrayList<Item> filteredList = new ArrayList<>();
                 
                     for (Item item : entry.getValue()) {
-                        if (item.getCheckedOutBy().equals(message.sender)) {
+                        if (item.getCheckedOutBy() != null && item.getCheckedOutBy().equals(message.sender))
+                        {
                             filteredList.add(item); 
                         }
                     }
@@ -269,7 +250,12 @@ public class Server {
             
             if (message.command.equals("VALIDATEUSER")) {
                 try {
-                    Reader reader = new FileReader("users.json");
+                    InputStream inputStream = getClass().getClassLoader().getResourceAsStream("users.json");
+                    if (inputStream == null) {
+                        throw new FileNotFoundException("users.json not found in resources");
+                    }
+                    Reader reader = new InputStreamReader(inputStream);
+
                     List<User> users = gson.fromJson(reader, new TypeToken<List<User>>(){}.getType());
                     reader.close();
             
@@ -304,9 +290,14 @@ public class Server {
                 String newPassword = message.input;
             
                 List<User> users;
-                try (Reader reader = new FileReader("users.json")) {
-                    users = gson.fromJson(reader, new TypeToken<List<User>>() {}.getType());
+                InputStream inputStream = getClass().getClassLoader().getResourceAsStream("users.json");
+                if (inputStream == null) {
+                    throw new FileNotFoundException("users.json not found in resources");
                 }
+                Reader reader = new InputStreamReader(inputStream);
+
+                
+                    users = gson.fromJson(reader, new TypeToken<List<User>>() {}.getType());
             
                 boolean found = false;
                 for (User user : users) {
@@ -328,6 +319,29 @@ public class Server {
                 } else {
                     response = new Message("RESETPASSWORDRESULT", "", "FAILURE", message.sender);
                 }
+                String responseJson = gson.toJson(response);
+                handler.sendToClient(responseJson);
+                return;
+            }
+
+            if(message.command.equals("GETUSERS"))
+            {
+                List<User> users;
+                InputStream inputStream = getClass().getClassLoader().getResourceAsStream("users.json");
+                if (inputStream == null) {
+                    throw new FileNotFoundException("users.json not found in resources");
+                }
+                Reader reader = new InputStreamReader(inputStream);
+
+                
+                users = gson.fromJson(reader, new TypeToken<List<User>>() {}.getType());
+            
+                
+                Message response;
+
+                String allUsersJson = gson.toJson(users);
+
+                response = new Message("GETALLUSERS", "", allUsersJson, "");
                 String responseJson = gson.toJson(response);
                 handler.sendToClient(responseJson);
                 return;
@@ -362,11 +376,6 @@ public class Server {
           //  Reader reader = new FileReader("../catalog.json");
 
 
-          System.out.println("Available Resources:");
-            while (Thread.currentThread().getContextClassLoader().getResources("").hasMoreElements()) {
-                System.out.println(Thread.currentThread().getContextClassLoader().getResources("").nextElement());
-            }
-
           InputStream inputStream = getClass().getClassLoader().getResourceAsStream("savedcatalog.json");
           if (inputStream == null) {
               throw new FileNotFoundException("savedcatalog.json not found in resources");
@@ -381,38 +390,7 @@ public class Server {
             //Create map of all the items in json
             //This creates list of maps with json keys as keys and values of the variables as the values
             List<Map<String, Object>> rawItems = gson.fromJson(reader, new TypeToken<List<Map<String, Object>>>(){}.getType());
-
-            // Map<Item, Integer> catalog = new HashMap();
-
-            // for (Map<String, Object> map : rawItems) {
-                
-            //     //Get the type of the object:
-            //     String type = (String) map.get("type"); // Have to cast since it's an object returned
-
-            //     String typeClass = "library."+type;
-
-            //     Class<?> c = Class.forName(typeClass);
-                
-
-            //     //NOW NEED TO DO THIS to ENSURE compiler knows all the potential classes are subclass of Item:
-            //     Class<? extends Item> itemClass = c.asSubclass(Item.class);
-
-            //     //Need to convert it back to json to get the actual object as a whole
-            //     String json = gson.toJson(map);
-
-            //     //Now add the entire object to the map
-            //     if (!catalog.containsKey(type)) {
-            //         catalog.put(type, new ArrayList<>()); //Create new list
-            //     }
-                
-            //     //Get the entire object from orignal json
-                
-
-            //     // Add to the list for key
-            //     catalog.get(type).add(gson.fromJson(json, itemClass));
-            // }
-            
-            
+                        
 
             for (Map.Entry<String, JsonElement> entry : object.entrySet()) {
             String type = entry.getKey();
